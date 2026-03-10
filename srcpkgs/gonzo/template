@@ -1,0 +1,33 @@
+# Template file for 'gonzo'
+pkgname=gonzo
+version=0.5.2
+revision=1
+build_style=go
+build_helper=qemu
+go_import_path=github.com/control-theory/gonzo
+go_package="./cmd/gonzo"
+go_ldflags="-X main.version=${version}"
+hostmakedepends="nodejs"
+short_desc="MIT"
+maintainer="Xavier Fortier <xavier.fortier@proton.me>"
+license="GPL-3.0-or-later"
+homepage="https://www.controltheory.com/gonzo/"
+changelog="https://github.com/control-theory/gonzo/releases"
+distfiles="https://github.com/control-theory/gonzo/archive/v${version}.tar.gz"
+checksum=2e2b83dbfc93a47a0e24e55b99e27f90a95e9bc15b5327a287487b27e6e32e7b
+
+pre_build() {
+	cd web
+	npm ci
+	npm run build
+}
+
+post_install() {
+	vlicense LICENSE
+
+	local gonzo="${DESTDIR}/usr/bin/gonzo"
+	for shell in bash fish zsh; do
+		vtargetrun ${gonzo} completion ${shell} >gonzo.${shell}
+		vcompletion gonzo.${shell} ${shell}
+	done
+}
